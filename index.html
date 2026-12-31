@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Portal</title>
+
+<style>
+body {
+  background: #101010;
+  color: white;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  color: #ff4545;
+}
+
+input {
+  padding: 12px;
+  width: 65%;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  padding: 12px;
+  background: #ff4545;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+.result {
+  padding: 12px;
+  border-bottom: 1px solid #444;
+  cursor: pointer;
+}
+
+img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>▶ Video Portal</h1>
+<p>Search and watch videos!</p>
+
+<input id="search" placeholder="Search videos...">
+<button onclick="searchVideos()">Search</button>
+
+<div id="player"></div>
+<div id="results"></div>
+
+<script>
+const API_KEY = "YOUR_YOUTUBE_API_KEY";
+
+async function searchVideos() {
+  const query = document.getElementById("search").value;
+  const results = document.getElementById("results");
+
+  if (!query.trim()) return;
+
+  if (API_KEY === "YOUR_YOUTUBE_API_KEY") {
+    results.textContent =
+      "A YouTube API key is needed to enable search.";
+    return;
+  }
+
+  results.textContent = "Searching...";
+
+  try {
+    const url =
+      "https://www.googleapis.com/youtube/v3/search" +
+      "?part=snippet&type=video&maxResults=10" +
+      "&q=" + encodeURIComponent(query) +
+      "&key=" + encodeURIComponent(API_KEY);
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Search unavailable");
+    }
+
+    results.replaceChildren();
+
+    data.items.forEach(video => {
+      const id = video.id.videoId;
+      const div = document.createElement("div");
+      div.className = "result";
+
+      const img = document.createElement("img");
+      img.src = video.snippet.thumbnails.medium.url;
+
+      const title = document.createElement("h3");
+      title.textContent = video.snippet.title;
+
+      div.append(img, title);
+
+      div.onclick = () => {
+        const frame = document.createElement("iframe");
+        frame.src =
+          "https://www.youtube-nocookie.com/embed/" + id;
+        frame.allowFullscreen = true;
+
+        document.getElementById("player")
+          .replaceChildren(frame);
+
+        window.scrollTo(0, 0);
+      };
+
+      results.appendChild(div);
+    });
+
+  } catch (error) {
+    results.textContent =
+      "Search failed. Check your API key.";
+  }
+}
+</script>
+
+</body>
+</html>
